@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Freelance outreach analytics dashboard">
+  <title>OutreachOS — Freelance Outreach Analytics</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="OutreachOS home">
+        <span class="brand-mark">O</span><span>outreach<span class="brand-light">OS</span></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-item active" data-page="overview"><span class="nav-icon">▦</span> Overview</button>
+        <button class="nav-item" data-page="campaigns"><span class="nav-icon">◫</span> Campaigns</button>
+        <button class="nav-item" data-page="prospects"><span class="nav-icon">♙</span> Prospects</button>
+        <button class="nav-item" data-page="leads"><span class="nav-icon">☎</span> Leads</button>
+        <button class="nav-item" data-page="activity"><span class="nav-icon">↗</span> Email activity</button>
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span> Import & settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-card"><span class="privacy-dot"></span><div><b>Manual tracking mode</b><small>No mailbox connected</small></div></div>
+        <div class="profile"><div class="avatar">PS</div><div><b>Pratham Shetty</b><small>Freelance developer</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <b id="pageCrumb">Overview</b></div>
+        <div class="top-actions">
+          <select id="dateRange" class="select date-select" aria-label="Date range">
+            <option value="all">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option>
+          </select>
+          <button class="button button-primary" id="quickAdd">＋ Add activity</button>
+        </div>
+      </header>
+
+      <section class="page active" id="page-overview">
+        <div class="page-heading">
+          <div><div class="eyebrow">YOUR OUTREACH AT A GLANCE</div><h1>Good work starts with a good follow-up.</h1><p>Track every prospect, message and opportunity in one place.</p></div>
+          <div class="heading-date" id="todayLabel"></div>
+        </div>
+        <div class="notice"><span class="notice-icon">i</span><div><b>Your dashboard is ready for your data.</b><span>Historical email counts haven't been imported yet. Add activity manually or import your tracker to populate the analytics.</span></div><span class="status-pill">Manual mode</span></div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total emails sent</span><span class="stat-icon violet">↗</span></div><div class="stat-value" id="statSent">0</div><div class="stat-foot">Outbound messages logged</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Prospects contacted</span><span class="stat-icon blue">♙</span></div><div class="stat-value" id="statProspects">0</div><div class="stat-foot">Unique companies contacted</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Replies received</span><span class="stat-icon green">↙</span></div><div class="stat-value" id="statReplies">0</div><div class="stat-foot">Inbound replies logged</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Interested leads</span><span class="stat-icon amber">✦</span></div><div class="stat-value" id="statInterested">0</div><div class="stat-foot">Interested or meeting stage</div></article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h2>Outreach activity</h2><p>Outbound messages over time</p></div><span class="chart-legend"><i></i> Emails sent</span></div>
+            <div class="chart-wrap"><canvas id="activityChart" height="250"></canvas><div class="empty-chart" id="chartEmpty">Your activity chart will appear here once you log emails.</div></div>
+          </article>
+          <article class="panel funnel-panel">
+            <div class="panel-heading"><div><h2>Pipeline snapshot</h2><p>Prospect status breakdown</p></div></div>
+            <div id="pipeline" class="pipeline"><div class="empty-state compact">Add prospects to see your pipeline.</div></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Campaign performance</h2><p>Compare outreach across your 14 industries</p></div><button class="text-button" data-goto="campaigns">View all campaigns →</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Industry</th><th>Emails sent</th><th>Prospects</th><th>Replies</th><th>Interested</th><th>Reply rate</th></tr></thead><tbody id="overviewCampaigns"></tbody></table></div>
+        </article>
+      </section>
+
+      <section class="page" id="page-campaigns">
+        <div class="page-heading"><div><div class="eyebrow">14 INDUSTRIES</div><h1>Campaigns</h1><p>Understand which industries are generating conversations.</p></div></div>
+        <div class="stats-grid compact-stats" id="campaignTotals"></div>
+        <article class="panel"><div class="panel-heading"><div><h2>All campaigns</h2><p>Metrics are calculated from your manually logged records.</p></div></div><div class="table-wrap"><table><thead><tr><th>Industry</th><th>Emails sent</th><th>Prospects</th><th>Replies</th><th>Bounces</th><th>Interested</th><th>Reply rate</th></tr></thead><tbody id="campaignTable"></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="page-prospects">
+        <div class="page-heading"><div><div class="eyebrow">YOUR LEAD DATABASE</div><h1>Prospects</h1><p>Keep company details, outreach history and next steps organised.</p></div><button class="button button-primary" id="addProspect">＋ Add prospect</button></div>
+        <article class="panel">
+          <div class="toolbar"><input id="prospectSearch" class="input search" placeholder="Search company, email or contact…"><select id="industryFilter" class="select"><option value="">All industries</option></select><select id="statusFilter" class="select"><option value="">All statuses</option></select><button class="button button-secondary" id="exportProspects">Export CSV</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Company</th><th>Industry</th><th>Email</th><th>Status</th><th>Emails sent</th><th>Next follow-up</th><th></th></tr></thead><tbody id="prospectTable"></tbody></table></div>
+          <div class="table-footer" id="prospectCount">0 prospects</div>
+        </article>
+      </section>
+
+      <section class="page" id="page-leads">
+        <div class="page-heading"><div><div class="eyebrow">HOSTED DATABASE</div><h1>Leads</h1><p>Upload your tracker (Excel or CSV). Every row becomes its own prospect, and each sheet becomes a campaign. Mark each one Success, Could not contact or Failed. Saved online in Supabase.</p></div></div>
+
+        <article class="panel" id="leadsSetup" hidden>
+          <div class="panel-heading"><div><h2>Connect Supabase</h2><p>The database is not configured yet.</p></div></div>
+          <ol class="setup-steps">
+            <li>Create a free project at supabase.com.</li>
+            <li>Open SQL Editor and run the contents of <code>supabase-schema.sql</code>.</li>
+            <li>Go to Authentication &gt; Users and add your user (email + password).</li>
+            <li>In Vercel: Project &gt; Settings &gt; Environment Variables, add <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> (from Supabase Project Settings &gt; API).</li>
+            <li>Redeploy on Vercel. Never use the service_role key here.</li>
+          </ol>
+        </article>
+
+        <article class="panel auth-panel" id="leadsAuth" hidden>
+          <div class="panel-heading"><div><h2>Sign in</h2><p>Your leads are private to your account.</p></div></div>
+          <form id="leadsLoginForm" class="auth-form">
+            <div class="field"><label for="leadsEmail">Email</label><input id="leadsEmail" type="email" autocomplete="username" required></div>
+            <div class="field"><label for="leadsPassword">Password</label><input id="leadsPassword" type="password" autocomplete="current-password" required></div>
+            <div class="auth-error" id="leadsAuthError" role="alert"></div>
+            <button type="submit" class="button button-primary" id="leadsLoginBtn">Sign in</button>
+          </form>
+        </article>
+
+        <div id="leadsApp" hidden>
+          <div class="stats-grid" id="leadsCounts"></div>
+          <article class="panel">
+            <div class="toolbar">
+              <input id="leadsSearch" class="input search" placeholder="Search any column or notes…" aria-label="Search leads">
+              <select id="leadsCampaignFilter" class="select" aria-label="Filter by campaign"><option value="">All campaigns</option></select>
+              <select id="leadsStatusFilter" class="select" aria-label="Filter by status"></select>
+            </div>
+            <div class="toolbar">
+              <label class="button button-primary file-button">Upload Excel / CSV<input type="file" id="leadsUpload" accept=".xlsx,.xls,.csv,text/csv"></label>
+              <button class="button button-secondary" id="leadsExport">Export CSV</button>
+              <button class="button button-danger" id="leadsDeleteCampaign" hidden>Delete this campaign</button>
+              <button class="button button-secondary leads-signout" id="leadsSignOut">Sign out</button>
+            </div>
+            <div class="table-wrap"><table class="leads-table"><thead id="leadsHead"></thead><tbody id="leadsBody"></tbody></table></div>
+            <div class="table-footer leads-footer"><span id="leadsCount">0 leads</span><span class="pager"><button class="button button-secondary" id="leadsPrev">← Prev</button><span id="leadsPageLabel"></span><button class="button button-secondary" id="leadsNext">Next →</button></span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="page-activity">
+        <div class="page-heading"><div><div class="eyebrow">MESSAGE LOG</div><h1>Email activity</h1><p>Log the messages you send and replies you receive. Nothing is read from your inbox.</p></div><button class="button button-primary" id="addActivity">＋ Log activity</button></div>
+        <article class="panel">
+          <div class="toolbar"><input id="activitySearch" class="input search" placeholder="Search subject, company or email…"><select id="activityTypeFilter" class="select"><option value="">All activity</option><option value="sent">Outbound sent</option><option value="reply">Inbound reply</option><option value="bounce">Bounce</option></select><button class="button button-secondary" id="exportActivity">Export CSV</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Date</th><th>Company</th><th>Industry</th><th>Type</th><th>Subject / note</th><th>Delivery</th><th></th></tr></thead><tbody id="activityTable"></tbody></table></div>
+          <div class="table-footer" id="activityCount">0 activity records</div>
+        </article>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-heading"><div><div class="eyebrow">DATA & PREFERENCES</div><h1>Import & settings</h1><p>Your data stays in this browser unless you export or back it up.</p></div></div>
+        <div class="settings-grid">
+          <article class="panel settings-card"><div class="settings-symbol">⇧</div><h2>Import your tracker</h2><p>Upload a CSV file with prospects or email activity. You can export templates below to see the expected columns.</p><label class="button button-primary file-button">Choose CSV file<input type="file" id="csvImport" accept=".csv,text/csv"></label><div class="small-note">Import supports prospect and activity CSV templates. Review the preview before importing.</div></article>
+          <article class="panel settings-card"><div class="settings-symbol">⇩</div><h2>Download templates</h2><p>Start with a clean spreadsheet. Add your historical records and import them here.</p><div class="button-stack"><button class="button button-secondary" id="prospectTemplate">Download prospects template</button><button class="button button-secondary" id="activityTemplate">Download activity template</button></div></article>
+          <article class="panel settings-card"><div class="settings-symbol">◈</div><h2>Privacy & storage</h2><p><b>No Gmail connection.</b> This app does not access, send, read, delete or modify emails. You enter the numbers and activity yourself.</p><p>Records are saved in this browser using local storage. Export CSV backups regularly. Data is not automatically synced between devices.</p></article>
+          <article class="panel settings-card"><div class="settings-symbol">↻</div><h2>Backup & reset</h2><p>Export your records before changing devices or clearing browser data.</p><div class="button-stack"><button class="button button-secondary" id="backupAll">Export all data (JSON)</button><button class="button button-danger" id="resetData">Reset all dashboard data</button></div></article>
+        </div>
+        <article class="panel profile-panel"><div><div class="eyebrow">PROFILE</div><h2>Pratham Shetty</h2><p>Freelance software developer</p></div><div class="profile-links"><a href="https://prathamshetty.netlify.app/" target="_blank" rel="noreferrer">Portfolio ↗</a><a href="https://www.linkedin.com/in/pratham-shetty-58ba53240/" target="_blank" rel="noreferrer">LinkedIn ↗</a><span>+91 81041 71928</span></div></article>
+      </section>
+      <footer class="footer">OutreachOS <span>•</span> Personal freelance pipeline tracker <span>•</span> Manual data only</footer>
+    </main>
+  </div>
+
+  <dialog id="recordDialog" class="dialog">
+    <form id="recordForm" method="dialog">
+      <div class="dialog-heading"><div><div class="eyebrow" id="dialogEyebrow">NEW RECORD</div><h2 id="dialogTitle">Add prospect</h2></div><button type="button" class="close-button" id="closeDialog">×</button></div>
+      <div id="dialogFields" class="form-grid"></div>
+      <div class="dialog-actions"><button type="button" class="button button-secondary" id="cancelDialog">Cancel</button><button type="submit" class="button button-primary">Save record</button></div>
+    </form>
+  </dialog>
+  <dialog id="importDialog" class="dialog">
+    <div class="dialog-heading"><div><div class="eyebrow">IMPORT PREVIEW</div><h2>Review CSV import</h2></div><button class="close-button" id="closeImport">×</button></div>
+    <p id="importSummary" class="muted"></p><div class="table-wrap import-preview"><table><thead id="importHead"></thead><tbody id="importBody"></tbody></table></div>
+    <div class="dialog-actions"><button class="button button-secondary" id="cancelImport">Cancel</button><button class="button button-primary" id="confirmImport">Import records</button></div>
+  </dialog>
+  <dialog id="leadsImportDialog" class="dialog">
+    <div class="dialog-heading"><div><div class="eyebrow">IMPORT SPREADSHEET</div><h2>Choose sheets to import</h2></div><button type="button" class="close-button" id="leadsCloseImport" aria-label="Close">×</button></div>
+    <p id="leadsImportSummary" class="muted"></p>
+    <div id="leadsSheetList" class="sheet-list"></div>
+    <div class="dialog-actions"><button type="button" class="button button-secondary" id="leadsCancelImport">Cancel</button><button type="button" class="button button-primary" id="leadsConfirmImport">Import prospects</button></div>
+  </dialog>
+  <dialog id="leadDialog" class="dialog">
+    <div class="dialog-heading"><div><div class="eyebrow" id="leadDialogCampaign"></div><h2 id="leadDialogTitle">Prospect</h2></div><button type="button" class="close-button" id="leadDialogClose" aria-label="Close">×</button></div>
+    <dl class="lead-fields" id="leadFields"></dl>
+    <div class="form-grid lead-edit">
+      <div class="field"><label>Call status</label><div id="leadDialogStatus"></div></div>
+      <div class="field full"><label for="leadDialogNotes">Notes</label><textarea id="leadDialogNotes" rows="3" placeholder="What happened on the call?"></textarea></div>
+    </div>
+    <div class="dialog-actions"><button type="button" class="button button-primary" id="leadDialogDone">Done</button></div>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js" integrity="sha384-KX6Y/AMIv9qA8TLCDul2JatZWeyrJVgj3Xu/0r30Nr05xO8md1+wHAgtdsRV9LoE" crossorigin="anonymous"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <script src="sheet-parser.js"></script>
+  <script src="app.js"></script>
+  <script src="leads.js"></script>
+</body>
+</html>
